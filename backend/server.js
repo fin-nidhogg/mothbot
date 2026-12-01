@@ -4,7 +4,7 @@ const dotenv = require('dotenv');
 const path = require('path');
 
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.development';
-dotenv.config({ path: envFile });
+dotenv.config({ path: envFile, quiet: true });
 
 if (process.env.NODE_ENV === 'production' && !process.env.SECRET_KEY) {
     throw new Error('Missing production SECRET_KEY.');

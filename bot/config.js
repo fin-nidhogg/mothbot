@@ -5,7 +5,7 @@ const path = require('path');
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.development';
 
 // Load environment variables from the specified .env file
-dotenv.config({ path: path.resolve(__dirname, envFile) });
+dotenv.config({ path: path.resolve(__dirname, envFile), quiet: true });
 
 module.exports = {
     apiUrl: process.env.API_URL,

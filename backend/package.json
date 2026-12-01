@@ -18,7 +18,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "dotenv": "^16.6.1",
+    "dotenv": "^18.0.10",
     "express": "^4.22.3",
     "helmet": "^8.3.0",
     "moment": "^2.31.0",
