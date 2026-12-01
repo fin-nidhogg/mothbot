@@ -3,6 +3,9 @@ const UserConsent = require('../models/UserConsents');
 // Controller function to create or update user consent
 exports.createOrUpdateConsent = async (req, res) => {
     const { userId, consent } = req.body;
+    if (typeof userId !== 'string' || !userId.trim() || typeof consent !== 'boolean') {
+        return res.status(400).json({ error: 'userId must be a non-empty string and consent must be a boolean.' });
+    }
 
     try {
         // Find and update the user consent document, or create a new one if it doesn't exist
