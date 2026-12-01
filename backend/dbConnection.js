@@ -1,5 +1,5 @@
 const envFile = process.env.NODE_ENV === 'production' ? '.env.production' : '.env.development';
-require('dotenv').config({ path: envFile });
+require('dotenv').config({ path: envFile, quiet: true });
 const mongoose = require('mongoose');
 
 const requiredDatabaseVariables = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_AUTH_MECHANISM', 'DB_AUTH_SOURCE', 'DB_USER', 'DB_PWD'];
