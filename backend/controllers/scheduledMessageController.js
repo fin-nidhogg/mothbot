@@ -97,7 +97,7 @@ exports.claim = async (req, res) => {
         }, {
             $set: { status: 'processing', claimedAt: now, claimedBy: req.body.workerId || 'discord-bot' },
             $inc: { attempts: 1 },
-        }, { new: true, sort: { scheduledFor: 1 } }).lean();
+        }, { returnDocument: 'after', sort: { scheduledFor: 1 } }).lean();
         res.json({ message: message || null });
     } catch { res.status(500).json({ error: 'Failed to claim message.' }); }
 };

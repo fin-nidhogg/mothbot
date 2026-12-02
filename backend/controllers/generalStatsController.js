@@ -16,7 +16,7 @@ exports.addOrUpdateGeneralStats = async (req, res) => {
         const updatedStats = await GeneralStats.findOneAndUpdate(
             { guildId, channelId, channelName, dateString },
             { $inc: { messageCount: 1 } },
-            { new: true, upsert: true, setDefaultsOnInsert: true }
+            { returnDocument: 'after', upsert: true, setDefaultsOnInsert: true }
         );
 
         // Respond with the updated or created document

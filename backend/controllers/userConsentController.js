@@ -12,7 +12,7 @@ exports.createOrUpdateConsent = async (req, res) => {
         const updatedConsent = await UserConsent.findOneAndUpdate(
             { userId },
             { consent },
-            { new: true, upsert: true }
+            { returnDocument: 'after', upsert: true }
         );
         // Respond with the updated or created consent information
         res.json({ message: `Consent information updated for user ${userId}`, consent: updatedConsent.consent });
