@@ -125,7 +125,7 @@ async function setStatus(req, res, status) {
         const template = await MessageTemplate.findOneAndUpdate(
             { _id: req.params.id, __v: req.body.version },
             { $set: { status, updatedBy: req.adminUser._id }, $inc: { __v: 1 } },
-            { new: true, runValidators: true },
+            { returnDocument: 'after', runValidators: true },
         );
         if (!template) return res.status(409).json({ error: 'Template not found or it was changed by another admin.' });
         await writeAdminAudit(req, `template.${status}`, 'MessageTemplate', template._id, { name: template.name });

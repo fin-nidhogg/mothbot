@@ -101,7 +101,7 @@ exports.saveDailyActiveUsers = async (req, res) => {
         const result = await DailyActiveUsers.findOneAndUpdate(
             { date: parsedDate.startOf('day').toDate() },
             { activeUsers },
-            { upsert: true, new: true }
+            { upsert: true, returnDocument: 'after' }
         );
 
         res.status(200).json({ message: 'Daily active users saved successfully.', data: result });
