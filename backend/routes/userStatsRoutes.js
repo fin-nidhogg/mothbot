@@ -1,3 +1,4 @@
+const { requireJsonObject } = require('../middleware/jsonBody');
 const express = require('express');
 const router = express.Router();
 
@@ -6,8 +7,8 @@ const userStatsController = require('../controllers/userStatsController');
 
 router.use(verifySignature); // Apply the authentication middleware to all routes
 
-router.post('/add', userStatsController.addOrUpdateUserStats);
-router.post('/process-messages', userStatsController.processUserMessages);
+router.post('/add', requireJsonObject, userStatsController.addOrUpdateUserStats);
+router.post('/process-messages', requireJsonObject, userStatsController.processUserMessages);
 router.delete('/delete-user/:userId', userStatsController.deleteUserData); 
 
 router.get('/stats', userStatsController.getUserStats);

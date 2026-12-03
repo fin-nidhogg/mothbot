@@ -17,7 +17,7 @@ exports.sync = async (req, res) => {
         const directory = await DiscordDirectory.findOneAndUpdate(
             { key: 'discord' },
             { guilds, syncedAt: new Date() },
-            { new: true, upsert: true, runValidators: true },
+            { returnDocument: 'after', upsert: true, runValidators: true },
         );
         res.json({ syncedAt: directory.syncedAt, guildCount: directory.guilds.length });
     } catch (error) {

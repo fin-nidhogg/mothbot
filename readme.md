@@ -311,3 +311,79 @@ For production:
     npm run admin:disable:prod -- username
 
 Running the create command again reactivates a disabled account and sets a new password.
+
+## Node runtime and backend HTTP tests
+
+The project uses Node.js 26 LTS, pinned in `.nvmrc`. Run `nvm install` and
+`nvm use` from the repository root, then install the locked dependencies with
+`npm --prefix backend ci` and `npm --prefix bot ci`.
+
+Run the backend regression suite with:
+
+```bash
+npm --prefix backend test
+```
+
+The Express 5 backend separates `createApp()` in `backend/app.js` from process
+startup in `backend/server.js`. Importing either module does not load environment
+files, connect to MongoDB, or open a listening socket. Startup explicitly loads
+the backend's environment file, connects to MongoDB, and only then starts HTTP.
+Database or listening failures exit with a nonzero status; a port conflict no
+longer produces a successful startup message. The admin CLI uses the same explicit
+environment and database initialization.
+
+JSON-consuming API routes reject missing, non-object, or unsupported bodies with
+HTTP 400. Malformed JSON returns 400, bodies over 100kb return 413, and unsupported
+encodings return 415. HMAC verification still uses the original UTF-8 request
+bytes and the existing `{}` convention for bodyless requests. Authentication and
+CSRF checks run before route-level body validation. The claim, failed-delivery,
+and template-duplication actions still permit an omitted body for their defaults;
+logout remains bodyless.
+
+HTTP tests exercise the real Express routes, HMAC signatures, login/password
+verification, sessions, CSRF, scheduling, flat query parameters, production cookie
+flags, public assets, and startup failures. Model operations are stubbed at the
+MongoDB boundary, so the suite needs no running database and sends no Discord
+requests. A live MongoDB/Discord smoke test remains part of staging deployment.
+
+Environment files are not tracked. Configure `backend/.env.development` or
+`backend/.env.production` and the matching bot environment before starting the
+services. Use separate ports when running multiple backend instances.
+
+## Mongoose and database integration tests
+
+The backend uses Mongoose 9 with the MongoDB Node.js driver 7 dependency. The
+application schemas and collection names are unchanged by this upgrade.
+Queries that need the updated document use `returnDocument: 'after'`, replacing
+the deprecated `new: true` option described in the
+[Mongoose 9 migration guide](https://mongoosejs.com/docs/migrating_to_9.html).
+
+Run the database integration suite separately from the database-free HTTP tests:
+
+```bash
+npm --prefix backend run test:integration
+```
+
+This command requires a locally installed MongoDB Server executable (`mongod`)
+compatible with Mongoose 9; MongoDB 8.x is supported. If the executable is not on
+`PATH`, set `MONGOD_BINARY` to its path, for example:
+
+```bash
+MONGOD_BINARY=/usr/bin/mongod npm --prefix backend run test:integration
+```
+
+Each run starts a fresh MongoDB process bound to `127.0.0.1` on a temporary port,
+with a new data directory in the operating system's temporary directory. It
+creates temporary SCRAM credentials and connects through the backend's real
+`connectDatabase()` function. The tests do not load application environment
+files or connect to existing application databases. They stop their MongoDB
+process and remove its temporary data directory on completion. No Discord
+requests are sent.
+
+The suite exercises the real Express routes and MongoDB operations: consent and
+statistics upserts, native-driver bulk writes and aggregations, nested directory
+validation, admin sessions and user population, password changes and logout,
+template editing and optimistic concurrency, audit records, simultaneous message
+claims, stale-claim recovery, retries, delivery acknowledgement, and recurrence
+and template snapshots. Keep the existing HTTP tests in the validation workflow
+as well: `npm --prefix backend test`.

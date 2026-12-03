@@ -2,6 +2,8 @@ const mongoose = require('mongoose');
 const AdminUser = require('../models/AdminUser');
 const AdminSession = require('../models/AdminSession');
 const { hashPassword } = require('../services/passwordService');
+const { loadEnvironment } = require('../config');
+const { connectDatabase } = require('../dbConnection');
 
 function hiddenPrompt(label) {
     if (process.env.ADMIN_PASSWORD) return Promise.resolve(process.env.ADMIN_PASSWORD);
@@ -29,12 +31,12 @@ function hiddenPrompt(label) {
 }
 
 async function main() {
+    loadEnvironment();
     const username = String(process.argv[2] || '').trim().toLowerCase();
     const displayName = String(process.argv[3] || username).trim();
     if (!/^[a-z0-9._-]{3,64}$/.test(username)) throw new Error('Usage: npm run admin:create -- username "Display Name"\nUsername must be 3-64 characters: a-z, 0-9, dot, underscore, or hyphen.');
     if (process.env.ADMIN_ACTION === "disable") {
-        require("../dbConnection");
-        await mongoose.connection.asPromise();
+        await connectDatabase();
         const user = await AdminUser.findOne({ username });
         if (!user) throw new Error("Admin user not found.");
         user.active = false;
@@ -48,8 +50,7 @@ async function main() {
     const confirmation = process.env.ADMIN_PASSWORD ? password : await hiddenPrompt('Confirm password: ');
     if (password !== confirmation) throw new Error('Passwords do not match.');
     const passwordHash = await hashPassword(password);
-    require('../dbConnection');
-    await mongoose.connection.asPromise();
+    await connectDatabase();
     const existing = await AdminUser.findOne({ username });
     if (existing) {
         existing.displayName = displayName;

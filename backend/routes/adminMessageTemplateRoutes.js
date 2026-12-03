@@ -1,3 +1,4 @@
+const { optionalJsonObject, requireJsonObject } = require('../middleware/jsonBody');
 const router = require('express').Router();
 const templates = require('../controllers/messageTemplateController');
 
@@ -9,11 +10,11 @@ router.use((req, res, next) => {
     next();
 });
 router.get('/', templates.list);
-router.post('/', templates.create);
+router.post('/', requireJsonObject, templates.create);
 router.get('/:id', templates.get);
-router.put('/:id', templates.update);
-router.post('/:id/duplicate', templates.duplicate);
-router.post('/:id/archive', templates.archive);
-router.post('/:id/restore', templates.restore);
+router.put('/:id', requireJsonObject, templates.update);
+router.post('/:id/duplicate', optionalJsonObject, templates.duplicate);
+router.post('/:id/archive', requireJsonObject, templates.archive);
+router.post('/:id/restore', requireJsonObject, templates.restore);
 
 module.exports = router;
