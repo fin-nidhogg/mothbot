@@ -387,3 +387,29 @@ template editing and optimistic concurrency, audit records, simultaneous message
 claims, stale-claim recovery, retries, delivery acknowledgement, and recurrence
 and template snapshots. Keep the existing HTTP tests in the validation workflow
 as well: `npm --prefix backend test`.
+
+## Admin scheduling browser tests
+
+The scheduling form only validates controls in the active message/template,
+embed, and recurrence sections. Hidden sections keep their draft values but
+their controls are disabled until that section is used again. Validation errors
+are shown in the form, and invalid fields inside collapsed details are revealed.
+Date and time selection uses a dialog with explicit OK and Cancel actions; OK
+confirms the local time without submitting the message. Scheduling requires a
+future time.
+
+Run the Chromium regression suite after installing backend development dependencies:
+
+```bash
+cd backend
+npx playwright install chromium
+npm run test:browser
+```
+
+On Linux, Chromium also needs its system libraries; Playwright provides
+`npx playwright install --with-deps chromium` to install those when needed.
+The tests serve the actual admin HTML, CSS, and JavaScript locally and intercept
+API calls with test responses. They do not use admin credentials, MongoDB, or
+Discord. Coverage includes fresh-page submission without Reset, hidden-field
+validation, message/template modes, recovery after validation and server errors,
+and date/time confirmation, cancellation, keyboard use, and mobile layout.

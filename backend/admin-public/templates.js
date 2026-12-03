@@ -102,6 +102,7 @@ function setTemplateMode(template = null) {
         byId("templateDescription").value = template.description || "";
         populateContentEditor(template);
     }
+    syncFormSections();
     showView("create");
     byId("templateName").focus();
     scrollTo({ top: 0, behavior: "smooth" });

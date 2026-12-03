@@ -12,7 +12,8 @@
     "admin:disable": "NODE_ENV=development ADMIN_ACTION=disable node scripts/createAdminUser.js",
     "admin:disable:prod": "NODE_ENV=production ADMIN_ACTION=disable node scripts/createAdminUser.js",
     "test": "node --test",
-    "test:integration": "node --test integration/mongodb.cjs"
+    "test:integration": "node --test integration/mongodb.cjs",
+    "test:browser": "node --test browser-tests/scheduling.cjs"
   },
   "keywords": [],
   "author": "",
@@ -26,6 +27,7 @@
     "mongoose": "^9.13.1"
   },
   "devDependencies": {
-    "cross-env": "^10.1.0"
+    "cross-env": "^10.1.0",
+    "playwright": "^1.65.2"
   }
 }
