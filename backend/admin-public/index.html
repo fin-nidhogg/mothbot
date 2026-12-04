@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Scheduled messages · Mothbot Admin</title>
-    <link rel="stylesheet" href="/admin-assets/styles.css?v=mentions-unified-14">
+    <link rel="stylesheet" href="/admin-assets/styles.css?v=schedule-form-15">
 </head>
 
 <body>
@@ -37,7 +37,7 @@
                                 <p>Choose where the bot should post.</p>
                             </div>
                         </div>
-                        <div id="templateNameField" hidden><label>Template name <span class="required">*</span><input id="templateName" required maxlength="120" placeholder="e.g. Weekly community update"></label></div><div id="templateDescriptionField" hidden><label>Template description <span class="counter">Optional</span><textarea id="templateDescription" maxlength="500" rows="2" placeholder="Explain when this template should be used…"></textarea></label></div><div class="fields two"><label>Server <span class="required">*</span><select id="guildId"
+                        <div id="templateNameField" hidden><label>Template name <span class="required">*</span><input id="templateName" disabled maxlength="120" placeholder="e.g. Weekly community update"></label></div><div id="templateDescriptionField" hidden><label>Template description <span class="counter">Optional</span><textarea id="templateDescription" disabled maxlength="500" rows="2" placeholder="Explain when this template should be used…"></textarea></label></div><div class="fields two"><label>Server <span class="required">*</span><select id="guildId"
                                     required>
                                     <option value="">Loading servers…</option>
                                 </select></label><label><span id="channelLabel">Channel</span> <span class="required" id="channelRequired">*</span><select id="channelId"
@@ -146,7 +146,9 @@
                         <div class="fields two"><label>Internal name <span class="required">*</span><input id="name"
                                     required maxlength="120" placeholder="e.g. Friday announcement"></label><label><span
                                     id="scheduleLabel">Send at</span> <span class="required">*</span><input
-                                    id="scheduledFor" type="datetime-local" required><small class="schedule-help"
+                                    id="scheduledFor" type="hidden"><button type="button" class="schedule-picker-trigger"
+                                    id="schedulePickerButton" aria-haspopup="dialog" aria-controls="scheduleDialog"
+                                    aria-labelledby="scheduleLabel scheduleSummary"><span id="scheduleSummary">Choose date and time…</span><span aria-hidden="true">▦</span></button><small class="schedule-help"
                                     id="scheduleHelp">The message will be delivered once at this time.</small></label>
                         </div>
                         <div class="quick-times" id="quickTimes"><span>Quick schedule</span><button type="button"
@@ -210,9 +212,21 @@
             </section>
         </div>
     </main>
+    <dialog id="scheduleDialog" class="schedule-dialog" aria-labelledby="scheduleDialogTitle">
+        <form id="schedulePickerForm">
+            <h2 id="scheduleDialogTitle">Choose date and time</h2>
+            <p class="field-help">Time zone: <strong id="scheduleTimeZone"></strong></p>
+            <div class="fields two">
+                <label>Date<input id="scheduleDate" type="date" required></label>
+                <label>Time<input id="scheduleTime" type="time" step="60" required></label>
+            </div>
+            <p class="notice error" id="schedulePickerNotice" role="status" aria-live="polite"></p>
+            <div class="actions"><button type="button" class="ghost" id="cancelSchedule">Cancel</button><button type="submit" class="primary" id="confirmSchedule">OK</button></div>
+        </form>
+    </dialog>
     <div class="inline-mention-results embed-mention-results" id="embedMentionResults" hidden></div>
-    <script src="/admin-assets/app.js?v=mentions-unified-14" defer></script>
-    <script src="/admin-assets/templates.js?v=mentions-unified-14" defer></script>
+    <script src="/admin-assets/app.js?v=schedule-form-15" defer></script>
+    <script src="/admin-assets/templates.js?v=schedule-form-15" defer></script>
     <script src="/admin-assets/embed-enhancements.js?v=mentions-unified-14" defer></script>
     <script src="/admin-assets/formatting.js?v=mentions-unified-14" defer></script>
 </body>

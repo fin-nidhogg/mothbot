@@ -61,6 +61,16 @@ function setColor(value) {
     byId("colorHex").value = normalized;
     preview();
 }
+function syncFormSections() {
+    // Hidden controls still participate in browser validation unless disabled.
+    // Only manage these sections; the channel selector has its own enabled state.
+    const sections = ["templateNameField", "templateDescriptionField", "embedFields", "scheduleSection",
+        "recurrenceSettings", "weeklySettings", "monthlySettings"].map(byId);
+    const controls = new Set(sections.flatMap(section => [...section.querySelectorAll("input, select, textarea, button")]));
+    for (const control of controls) {
+        control.disabled = sections.some(section => section.hidden && section.contains(control));
+    }
+}
 function updateType() {
     const selected = messageType();
     byId("textFields").hidden = selected === "embed";
@@ -69,6 +79,7 @@ function updateType() {
     byId("embedFields").hidden = selected === "text";
     byId("content").required = false;
     byId("description").required = selected !== "text";
+    syncFormSections();
     preview();
 }
 function preview() {
@@ -175,7 +186,7 @@ function edit(id) {
     updateChannels(message.channelId);
     byId("content").value = message.content || "";
     renderMessageEditor(message.content || "", message.guildId);
-    byId("scheduledFor").value = toLocalInput(message.scheduledFor);
+    setScheduleValue(toLocalInput(message.scheduledFor));
     byId("authorName").value = embed.authorName || "";
     byId("authorIconUrl").value = embed.authorIconUrl || "";
     byId("authorUrl").value = embed.authorUrl || "";
@@ -268,6 +279,11 @@ byId("form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const id = byId("id").value;
     const savingTemplate = byId("editorPurpose").value === "template";
+    if (!savingTemplate && !(new Date(byId("scheduledFor").value).getTime() > Date.now())) {
+        setNotice("Choose a future date and time for this message.", true);
+        openSchedulePicker();
+        return;
+    }
     byId("submit").disabled = true;
     setNotice("Saving…");
     try {
@@ -287,6 +303,15 @@ byId("form").addEventListener("submit", async (event) => {
         byId("submit").disabled = false;
     }
 });
+byId("form").addEventListener("invalid", event => {
+    const field = event.target;
+    if (field !== byId("form").querySelector(":invalid")) return;
+    for (let parent = field.parentElement; parent && parent !== byId("form"); parent = parent.parentElement) {
+        if (parent.tagName === "DETAILS") parent.open = true;
+    }
+    const label = (field.getAttribute("aria-label") || field.labels?.[0]?.textContent || "This field").trim().replace(/\s+/g, " ");
+    setNotice(`${label}: ${field.validationMessage}`, true);
+}, true);
 async function bootstrapAdmin() {
     const session = await request("/admin-api/auth/me");
     csrfToken = session.csrfToken;
@@ -306,12 +331,54 @@ function updateCounters() {
 function setSchedule(minutes) {
     const date = new Date(Date.now() + Number(minutes) * 60000);
     date.setSeconds(0, 0);
-    byId("scheduledFor").value = toLocalInput(date);
+    setScheduleValue(toLocalInput(date));
 }
+function setScheduleValue(value) {
+    byId("scheduledFor").value = value;
+    byId("scheduleSummary").textContent = value
+        ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+        : "Choose date and time…";
+}
+function openSchedulePicker() {
+    const value = byId("scheduledFor").value || toLocalInput(new Date(Date.now() + 15 * 60000));
+    byId("scheduleDate").value = value.slice(0, 10);
+    byId("scheduleDate").min = toLocalInput(new Date()).slice(0, 10);
+    byId("scheduleTime").value = value.slice(11, 16);
+    byId("scheduleTime").setCustomValidity("");
+    byId("schedulePickerNotice").textContent = "";
+    byId("scheduleTimeZone").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+    byId("scheduleDialog").showModal();
+}
+byId("schedulePickerButton").addEventListener("click", openSchedulePicker);
+byId("cancelSchedule").addEventListener("click", () => byId("scheduleDialog").close());
+byId("schedulePickerForm").addEventListener("input", () => {
+    byId("scheduleTime").setCustomValidity("");
+    byId("schedulePickerNotice").textContent = "";
+});
+byId("schedulePickerForm").addEventListener("invalid", event => {
+    byId("schedulePickerNotice").textContent = event.target.validationMessage;
+}, true);
+byId("schedulePickerForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const value = `${byId("scheduleDate").value}T${byId("scheduleTime").value}`;
+    const date = new Date(value);
+    let error = "";
+    if (!Number.isFinite(date.getTime()) || toLocalInput(date) !== value) {
+        error = "This local time does not exist. Choose another time.";
+    } else if (date.getTime() <= Date.now()) {
+        error = "Choose a future date and time.";
+    }
+    if (error) {
+        byId("scheduleTime").setCustomValidity(error);
+        byId("scheduleTime").reportValidity();
+        return;
+    }
+    setScheduleValue(value);
+    byId("scheduleDialog").close();
+});
 document.querySelectorAll("[data-delay]").forEach((button) => {
     button.addEventListener("click", () => setSchedule(button.dataset.delay));
 });
-byId("scheduledFor").min = toLocalInput(new Date());
 if (!byId("scheduledFor").value) setSchedule(15);
 updateCounters();
 
@@ -416,6 +483,7 @@ function updateRecurrence() {
     byId("scheduleHelp").textContent = enabled ? "Sets the first occurrence and the recurring local time." : "The message will be delivered once at this time.";
     byId("quickTimes").hidden = enabled;
     byId("recurrenceExplanation").hidden = !enabled;
+    syncFormSections();
 }
 function populateRecurrence(rule) {
     recurrenceAnchor = rule?.anchor || null;
