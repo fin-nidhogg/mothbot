@@ -24,7 +24,7 @@
     "express": "^5.3.0",
     "helmet": "^8.3.0",
     "moment": "^2.31.0",
-    "mongoose": "^9.13.1"
+    "mongoose": "^9.13.5"
   },
   "devDependencies": {
     "cross-env": "^10.1.0",
